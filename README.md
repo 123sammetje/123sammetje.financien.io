@@ -5,7 +5,7 @@
 <title>My Pretty Piggy Bank</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7wn4y3PC90ZXh0Pjwvc3ZnPg==">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <style>
 :root{--bg:#ffe4ef;--card:#fff8fb;--ink:#5a2540;--soft:#a05a7c;--pink:#f06fa4;--line:#f9c6dc;--up:#1faa59;--down:#e0364f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a1530;--card:#4b1d3e;--ink:#ffe4f0;--soft:#e8a9c8;--pink:#ff8fbd;--line:#6d3057;--up:#4ade80;--down:#ff6b81;color-scheme:dark}}
