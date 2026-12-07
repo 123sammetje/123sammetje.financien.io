@@ -1,5 +1,5 @@
 [My Pretty Piggy Bank (1).html](https://github.com/user-attachments/files/35984408/My.Pretty.Piggy.Bank.1.html)
-# 123sammetje.io<!DOCTYPE html>
+# 123sammetje.io
 <html lang="en">
 <head>
 <meta charset="utf-8">
