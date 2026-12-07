@@ -5,7 +5,8 @@
 <title>My Pretty Piggy Bank</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B7%3C/text%3E%3C/svg%3E">
+
 <style>
 :root{--bg:#ffe4ef;--card:#fff8fb;--ink:#5a2540;--soft:#a05a7c;--pink:#f06fa4;--line:#f9c6dc;--up:#1faa59;--down:#e0364f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a1530;--card:#4b1d3e;--ink:#ffe4f0;--soft:#e8a9c8;--pink:#ff8fbd;--line:#6d3057;--up:#4ade80;--down:#ff6b81;color-scheme:dark}}
