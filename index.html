@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Pretty Piggy Bank</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<style>
+:root{--bg:#ffe4ef;--card:#fff8fb;--ink:#5a2540;--soft:#a05a7c;--pink:#f06fa4;--line:#f9c6dc;--up:#1faa59;--down:#e0364f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a1530;--card:#4b1d3e;--ink:#ffe4f0;--soft:#e8a9c8;--pink:#ff8fbd;--line:#6d3057;--up:#4ade80;--down:#ff6b81;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#3a1530;--card:#4b1d3e;--ink:#ffe4f0;--soft:#e8a9c8;--pink:#ff8fbd;--line:#6d3057;--up:#4ade80;--down:#ff6b81;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Quicksand',system-ui,sans-serif;min-height:100vh}
+#deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#deco span{position:absolute;opacity:.35;user-select:none}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:20px 14px 60px}
+h1{text-align:center;font-size:2.1rem;margin:10px 0 2px;color:var(--pink)}
+.sub{text-align:center;color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:18px;box-shadow:0 6px 18px rgba(240,111,164,.18)}
+h2{margin:0 0 10px;font-size:1.25rem;color:var(--pink)}
+label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--soft);gap:3px}
+input,select{font:inherit;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+input:focus,select:focus{outline:none;border-color:var(--pink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:end}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:10px 16px;background:var(--pink);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.07)}
+button.ghost{background:transparent;color:var(--soft);padding:2px 8px;font-size:1rem}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button.tab{background:var(--bg);color:var(--soft);border:2px solid var(--line);padding:8px 16px}
+button.tab.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.tabtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabtools input{flex:1;min-width:140px}
+.hint{font-size:.8rem;color:var(--soft);margin:8px 0 0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;white-space:nowrap}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--soft);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+tr.stat td{font-weight:700;background:rgba(240,111,164,.08)}
+tr.total td{font-weight:700;background:rgba(240,111,164,.18)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.chart h3{margin:0 0 4px;font-size:1rem;color:var(--ink)}
+svg text{fill:var(--soft);font-family:inherit;font-size:11px}
+.accrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto;gap:10px;align-items:end;margin-bottom:10px}
+@media (max-width:560px){.accrow{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.endwrap{max-height:340px;overflow:auto;margin-top:14px}
+.legend{font-size:.8rem;color:var(--soft)}
+.g{color:var(--up);font-weight:700}.r{color:var(--down);font-weight:700}
+.tx{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:.9rem;flex-wrap:wrap}
+.tx .d{width:92px;color:var(--soft)}.tx .n{flex:1;min-width:80px;color:var(--soft)}
+.empty{color:var(--soft);text-align:center;padding:12px}
+#status{text-align:center;font-size:.8rem;color:var(--soft);min-height:1.2em}
+</style>
+</head>
+<body>
+<div id="deco" aria-hidden="true"></div>
+<main>
+  <h1>🌸 My Pretty Piggy Bank 🐷</h1>
+  <p class="sub">Track what comes in, what goes out and what you tuck away ♡</p>
+  <div id="status"></div>
+
+  <section class="card">
+    <div id="tabs"></div>
+    <div class="tabtools">
+      <input type="text" id="tab-name" maxlength="24" placeholder="Tab name, e.g. Chiro kas">
+      <button id="tab-add">+ New tab</button>
+      <button id="tab-rename" class="ghost">✎ Rename</button>
+      <button id="tab-del" class="ghost">🗑 Delete</button>
+    </div>
+    <p class="hint">Type a name, then add a new tab or rename the one you’re in. Every tab has its own transactions, balances and charts.</p>
+  </section>
+
+  <section class="card">
+    <h2>💌 Add a transaction</h2>
+    <div class="row">
+      <label>Date<input type="date" id="f-date"></label>
+      <label id="w-acc">Account<select id="f-acc"></select></label>
+      <label>Income (€)<input type="number" step="0.01" id="f-in" placeholder="0.00"></label>
+      <label>Output (€)<input type="number" step="0.01" id="f-out" placeholder="0.00"></label>
+      <label id="w-mv">Move (€)<input type="number" step="0.01" id="f-mv" placeholder="0.00"></label>
+      <label id="w-to">Move to<select id="f-to"></select></label>
+      <label>Note (optional)<input type="text" id="f-note" maxlength="60"></label>
+      <button id="add">Add 💗</button>
+    </div>
+    <p class="hint" id="hint-mv">Moving money takes it out of the account you chose and puts it in the “Move to” account. Use a negative number to move it back.</p>
+  </section>
+
+  <section class="card">
+    <h2>🌷 Accounts &amp; starting balances</h2>
+    <div id="acc-rows"></div>
+    <div class="tabtools">
+      <input type="text" id="acc-new" maxlength="24" list="acc-list" placeholder="New account name, e.g. Savings account">
+      <button id="acc-add">+ New account</button>
+    </div>
+    <datalist id="acc-list"><option value="Bank account"><option value="Checking account"><option value="Savings account"><option value="Cash"><option value="Chiro kas"></datalist>
+    <p class="hint">Rename an account by typing in its name. The balance is what was on it before your first entry. Every account gets its own chart and column. Deleting an account also deletes its transactions and cancels money that was moved into it.</p>
+  </section>
+
+  <section class="card">
+    <h2>📈 Balance at the end of each month</h2>
+    <p class="legend">Line goes up = <span class="g">green</span>, goes down = <span class="r">red</span>.</p>
+    <div class="charts" id="charts"></div>
+    <div id="endbal"></div>
+  </section>
+
+  <div id="years"></div>
+
+  <section class="card">
+    <h2>🧾 All transactions</h2>
+    <div id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2>💾 Backup</h2>
+    <div class="row">
+      <button id="export">Export backup</button>
+      <button id="import">Import backup</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint">Export saves all your data to a small file you can keep. Importing a backup replaces everything currently on this page.</p>
+  </section>
+</main>
+
+<script>
+const KEY='piggybank-v1';
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const eur=n=>new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR'}).format(n);
+const pct=n=>n==null?'–':Math.round(n*100)+'%';
+const $=id=>document.getElementById(id);
+const defAcc=()=>[{id:'a1',name:'Bank account',start:0}];
+const newLedger=(id,name)=>({id,name,accounts:defAcc(),tx:[]});
+let store={active:'l1',ledgers:[newLedger('l1','Personal')]};
+let state=store.ledgers[0];
+const numv=x=>Number.isFinite(parseFloat(x))?parseFloat(x):0;
+function fixLedger(l){
+  l.tx=Array.isArray(l.tx)?l.tx:[];
+  if(!Array.isArray(l.accounts)){
+    const nz=l.accounts||{},st=l.start||{};
+    l.accounts=[{id:'a',name:nz.a||'Bank account',start:numv(st.bank)},{id:'b',name:nz.b||'Savings account',start:numv(st.sav)}];
+    l.tx=l.tx.map(t=>({id:t.id,date:t.date,acc:'a',income:numv(t.income),output:numv(t.output),to:numv(t.saved)?'b':'',moved:numv(t.saved),note:t.note||''}));
+    delete l.start;
+  }
+  if(!l.accounts.length)l.accounts=defAcc();
+  return l;
+}
+function adoptStore(s){
+  if(s&&Array.isArray(s.ledgers)&&s.ledgers.length){store=s}
+  else if(s&&Array.isArray(s.tx)){store={active:'l1',ledgers:[{id:'l1',name:'Personal',start:s.start,tx:s.tx}]}}
+  else return false;
+  store.ledgers.forEach(fixLedger);
+  state=store.ledgers.find(l=>l.id===store.active)||store.ledgers[0];store.active=state.id;
+  return true;
+}
+let db=null,docRef=null,saveTimer=null;
+
+/* ---------- cute background ---------- */
+(function(){
+  const shapes=['🌸','🌷','💗','✨','🌼','💕','🎀','🌺','🦋','⭐','💖','🌹'];
+  const d=$('deco');let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<46;i++){
+    const s=document.createElement('span');
+    s.textContent=shapes[i%shapes.length];
+    s.style.left=(rnd()*100)+'%';s.style.top=(rnd()*100)+'%';
+    s.style.fontSize=(16+rnd()*34)+'px';
+    s.style.transform='rotate('+Math.round(rnd()*60-30)+'deg)';
+    d.appendChild(s);
+  }
+})();
+
+/* ---------- saving ---------- */
+function setStatus(t){$('status').textContent=t}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!docRef)return;
+    try{await docRef.set({json:JSON.stringify(store)});setStatus('Saved ♡')}catch(e){setStatus('Saved on this device only')}
+  },400);
+}
+function loadLocal(){
+  try{adoptStore(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+}
+async function connectDb(){
+  try{
+    if(!window.claude)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;docRef=db.doc('data/users/'+id+'/budget/main');
+    const snap=await docRef.get();
+    if(snap.exists){
+      const s=JSON.parse(snap.data().json||'null');
+      if(adoptStore(s)){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+    }else if(store.ledgers.some(l=>l.tx.length)){await docRef.set({json:JSON.stringify(store)})}
+    syncInputs();render();setStatus('Saved privately to your account ♡');
+  }catch(e){setStatus('Saved on this device only')}
+}
+
+/* ---------- helpers ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const an=a=>(a&&a.name||'').trim()||'Account';
+const accById=id=>state.accounts.find(a=>a.id===id);
+const ICONS=['🏦','🐷','💰','🌸','🪙','💖'];
+
+/* ---------- maths ---------- */
+function monthsData(){
+  const ids=state.accounts.map(a=>a.id);
+  const tx=state.tx.filter(t=>ids.includes(t.acc)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!tx.length)return [];
+  const by={};tx.forEach(t=>{const k=t.date.slice(0,7);(by[k]||(by[k]=[])).push(t)});
+  const bal={};state.accounts.forEach(a=>bal[a.id]=a.start);
+  let [y,m]=tx[0].date.slice(0,7).split('-').map(Number);
+  const last=tx[tx.length-1].date.slice(0,7);const out=[];
+  for(;;){
+    const k=y+'-'+String(m).padStart(2,'0');
+    let income=0,output=0,moved=0;
+    (by[k]||[]).forEach(t=>{
+      income+=t.income;output+=t.output;bal[t.acc]+=t.income-t.output;
+      if(t.to&&t.to in bal&&t.to!==t.acc){moved+=t.moved;bal[t.acc]-=t.moved;bal[t.to]+=t.moved}
+    });
+    out.push({key:k,year:y,month:m,income,output,moved,pct:income>0?output/income:null,bal:{...bal}});
+    if(k===last)break;
+    m++;if(m>12){m=1;y++}
+  }
+  return out;
+}
+const cols=()=>[{k:'income',h:'Income'},{k:'output',h:'Output'},{k:'moved',h:'Transferred'},{k:'pct',h:'% spent'},...state.accounts.map(a=>({k:'b:'+a.id,h:an(a)}))];
+const val=(r,k)=>k.startsWith('b:')?r.bal[k.slice(2)]:r[k];
+function stat(rows,k,fn){const v=rows.map(r=>val(r,k)).filter(x=>x!=null);return v.length?fn(v):null}
+const avg=v=>v.reduce((a,b)=>a+b,0)/v.length;
+
+/* ---------- rendering ---------- */
+function fmt(k,v){return v==null?'–':k==='pct'?pct(v):eur(v)}
+function renderYears(ms){
+  const box=$('years');box.innerHTML='';
+  if(!ms.length)return;
+  const cs=cols();
+  const years=[...new Set(ms.map(m=>m.year))];
+  years.forEach(y=>{
+    const rows=ms.filter(m=>m.year===y);
+    const tot={income:0,output:0,moved:0};rows.forEach(r=>{tot.income+=r.income;tot.output+=r.output;tot.moved+=r.moved});
+    const totCell=k=>k==='pct'?pct(tot.income>0?tot.output/tot.income:null):k in tot?eur(tot[k]):'–';
+    let h='<section class="card"><h2>🌼 '+y+'</h2><div class="tablewrap"><table><thead><tr><th>Month</th>'+cs.map(c=>'<th>'+esc(c.h)+'</th>').join('')+'</tr></thead><tbody>';
+    rows.forEach(r=>{h+='<tr><td>'+MN[r.month-1]+'</td>'+cs.map(c=>'<td>'+fmt(c.k,val(r,c.k))+'</td>').join('')+'</tr>'});
+    [['Average',avg],['Minimum',v=>Math.min(...v)],['Maximum',v=>Math.max(...v)]].forEach(([n,fn])=>{
+      h+='<tr class="stat"><td>'+n+'</td>'+cs.map(c=>'<td>'+fmt(c.k,stat(rows,c.k,fn))+'</td>').join('')+'</tr>';
+    });
+    h+='<tr class="total"><td>Total '+y+'</td>'+cs.map(c=>'<td>'+totCell(c.k)+'</td>').join('')+'</tr>';
+    h+='</tbody></table></div></section>';
+    box.insertAdjacentHTML('beforeend',h);
+  });
+}
+function chartSvg(ms,id){
+  const W=460,H=240,L=58,R=14,T=14,B=34;
+  const vals=ms.map(m=>m.bal[id]);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(lo===hi){lo-=1;hi+=1}
+  const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const x=i=>ms.length===1?L+(W-L-R)/2:L+i*(W-L-R)/(ms.length-1);
+  const y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Balance per month">';
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4,yy=y(v);
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-dasharray="3 4"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end">'+Math.round(v)+'</text>';
+  }
+  const step=Math.ceil(ms.length/7);
+  ms.forEach((m,i)=>{if(i%step===0||i===ms.length-1)s+='<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle">'+MN[m.month-1]+" ’"+String(m.year).slice(2)+'</text>'});
+  for(let i=1;i<ms.length;i++){
+    const up=vals[i]>=vals[i-1];
+    s+='<line x1="'+x(i-1)+'" y1="'+y(vals[i-1])+'" x2="'+x(i)+'" y2="'+y(vals[i])+'" stroke="'+(up?'var(--up)':'var(--down)')+'" stroke-width="3" stroke-linecap="round"/>';
+  }
+  ms.forEach((m,i)=>{
+    const up=i===0?true:vals[i]>=vals[i-1];
+    s+='<circle cx="'+x(i)+'" cy="'+y(vals[i])+'" r="4.5" fill="'+(i===0?'var(--pink)':up?'var(--up)':'var(--down)')+'" stroke="var(--card)" stroke-width="2"><title>'+MN[m.month-1]+' '+m.year+': '+eur(vals[i])+'</title></circle>';
+  });
+  return s+'</svg>';
+}
+function renderCharts(ms){
+  const c=$('charts');
+  if(!ms.length){c.innerHTML='<div class="empty">Add your first transaction to see your chart 🌸</div>';return}
+  c.innerHTML=state.accounts.map((a,i)=>'<div class="chart"><h3>'+ICONS[i%ICONS.length]+' '+esc(an(a))+'</h3>'+chartSvg(ms,a.id)+'</div>').join('');
+}
+function renderList(){
+  const l=$('list');l.innerHTML='';
+  if(!state.tx.length){l.innerHTML='<div class="empty">Nothing here yet — add your first one above 💗</div>';return}
+  const multi=state.accounts.length>1;
+  [...state.tx].sort((a,b)=>b.date.localeCompare(a.date)).forEach(t=>{
+    const r=document.createElement('div');r.className='tx';
+    const d=document.createElement('span');d.className='d';d.textContent=t.date;
+    const n=document.createElement('span');n.className='n';n.textContent=t.note||'';
+    const a=document.createElement('span');
+    const to=accById(t.to);
+    a.textContent=(multi?an(accById(t.acc))+': ':'')+'+'+eur(t.income)+'  −'+eur(t.output)+(to&&t.moved?'  → '+an(to)+' '+eur(t.moved):'');
+    const b=document.createElement('button');b.className='ghost';b.textContent='✕';b.title='Delete';
+    b.onclick=()=>{state.tx=state.tx.filter(x=>x.id!==t.id);persist();render()};
+    r.append(d,n,a,b);l.appendChild(r);
+  });
+}
+function renderEnd(ms){
+  const box=$('endbal');
+  if(!ms.length){box.innerHTML='';return}
+  const chg=(v,p)=>{if(p==null)return '–';const d=v-p;return '<span class="'+(d>=0?'g':'r')+'">'+(d>=0?'+':'−')+eur(Math.abs(d))+'</span>'};
+  let h='<div class="endwrap tablewrap"><table><thead><tr><th>Month end</th>'+state.accounts.map(a=>'<th>'+esc(an(a))+'</th><th>Change</th>').join('')+'</tr></thead><tbody>';
+  for(let i=ms.length-1;i>=0;i--){
+    const m=ms[i],p=ms[i-1];
+    h+='<tr><td>'+MN[m.month-1]+' '+m.year+'</td>'+state.accounts.map(a=>'<td>'+eur(m.bal[a.id])+'</td><td>'+chg(m.bal[a.id],p&&p.bal[a.id])+'</td>').join('')+'</tr>';
+  }
+  box.innerHTML=h+'</tbody></table></div>';
+}
+function fillSel(el,list,blank){
+  const keep=el.value;el.innerHTML='';
+  if(blank){const o=document.createElement('option');o.value='';o.textContent='— choose —';el.appendChild(o)}
+  list.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=an(a);el.appendChild(o)});
+  if([...el.options].some(o=>o.value===keep))el.value=keep;
+}
+function renderForm(){
+  const multi=state.accounts.length>1;
+  fillSel($('f-acc'),state.accounts,false);
+  fillSel($('f-to'),state.accounts.filter(a=>a.id!==$('f-acc').value),true);
+  ['w-acc','w-mv','w-to','hint-mv'].forEach(i=>$(i).hidden=!multi);
+}
+function renderAccRows(){
+  const box=$('acc-rows');box.innerHTML='';
+  state.accounts.forEach(a=>{
+    const row=document.createElement('div');row.className='accrow';
+    const l1=document.createElement('label');l1.append('Account name');
+    const n=document.createElement('input');n.type='text';n.maxLength=24;n.setAttribute('list','acc-list');n.value=a.name;
+    n.oninput=()=>{a.name=n.value.slice(0,24);persist();render()};
+    l1.appendChild(n);
+    const l2=document.createElement('label');l2.append('Balance before your first entry (€)');
+    const s=document.createElement('input');s.type='number';s.step='0.01';s.value=a.start;
+    s.oninput=()=>{a.start=numv(s.value);persist();render()};
+    l2.appendChild(s);
+    const d=document.createElement('button');d.className='ghost';d.textContent='🗑 Delete';
+    let timer=null;
+    d.onclick=()=>{
+      if(state.accounts.length<2){setStatus('You need at least one account 🌸');return}
+      if(d.dataset.armed!=='1'){
+        const cnt=state.tx.filter(t=>t.acc===a.id).length;
+        d.dataset.armed='1';d.textContent='Delete “'+an(a)+'”'+(cnt?' and its '+cnt+' transaction'+(cnt===1?'':'s'):'')+'?';
+        clearTimeout(timer);timer=setTimeout(()=>{d.dataset.armed='';d.textContent='🗑 Delete'},4000);
+        return;
+      }
+      clearTimeout(timer);
+      state.tx=state.tx.filter(t=>t.acc!==a.id).map(t=>t.to===a.id?{...t,to:'',moved:0}:t);
+      state.accounts=state.accounts.filter(x=>x!==a);
+      renderAccRows();persist();render();setStatus('Account deleted');
+    };
+    row.append(l1,l2,d);box.appendChild(row);
+  });
+}
+function render(){renderTabs();renderForm();const ms=monthsData();renderCharts(ms);renderEnd(ms);renderYears(ms);renderList()}
+function syncInputs(){renderAccRows()}
+
+/* ---------- backup ---------- */
+async function exportBackup(){
+  const json=JSON.stringify({app:'piggybank',version:1,exported:new Date().toISOString(),data:store},null,2);
+  const filename='piggybank-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  try{
+    const dl=window.claude?await claude.use('downloads'):null;
+    if(dl){await dl.save({filename,data:json});setStatus('Backup ready ♡');return}
+  }catch(e){setStatus('Backup was not saved');return}
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setStatus('Backup downloaded ♡');
+}
+function importBackup(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const o=JSON.parse(rd.result);const d=o&&o.data;
+      const src=d&&Array.isArray(d.ledgers)?d.ledgers:(d&&Array.isArray(d.tx)?[{id:'l1',name:'Personal',start:d.start,tx:d.tx}]:null);
+      if(!src||!src.length)throw new Error('bad');
+      const used=new Set();
+      const ledgers=src.map((l,i)=>{
+        let id=String(l.id||'l'+i);while(used.has(id))id+='x';used.add(id);
+        const raw=fixLedger({...l});
+        const aused=new Set();
+        const accounts=raw.accounts.map((a,j)=>{let aid=String(a.id||'a'+j);while(aused.has(aid))aid+='x';aused.add(aid);
+          return {id:aid,name:String(a.name||'Account').slice(0,24),start:numv(a.start)}});
+        const tx=raw.tx.filter(t=>t&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&aused.has(t.acc)).map(t=>{
+          const okTo=t.to&&aused.has(t.to)&&t.to!==t.acc;
+          return {id:String(t.id||Date.now()+Math.random().toString(36).slice(2,6)),date:t.date,acc:t.acc,
+            income:numv(t.income),output:numv(t.output),to:okTo?t.to:'',moved:okTo?numv(t.moved):0,note:String(t.note||'').slice(0,60)}});
+        return {id,name:String(l.name||'Tab '+(i+1)).slice(0,24),accounts,tx};
+      });
+      store={active:ledgers.some(l=>l.id===d.active)?d.active:ledgers[0].id,ledgers};
+      state=store.ledgers.find(l=>l.id===store.active);
+      syncInputs();persist();render();setStatus('Backup loaded ♡ ('+ledgers.length+(ledgers.length===1?' tab)':' tabs)'));
+    }catch(e){setStatus('That file doesn’t look like a backup from this site')}
+  };
+  rd.readAsText(file);
+}
+$('export').onclick=exportBackup;
+$('import').onclick=()=>$('import-file').click();
+$('import-file').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value=''};
+
+/* ---------- tabs ---------- */
+let delTimer=null;
+function renderTabs(){
+  const t=$('tabs');t.innerHTML='';
+  store.ledgers.forEach(l=>{
+    const b=document.createElement('button');b.className='tab'+(l.id===store.active?' on':'');
+    b.textContent=l.name;
+    b.onclick=()=>{store.active=l.id;state=l;syncInputs();persist();render()};
+    t.appendChild(b);
+  });
+}
+function tabName(){return $('tab-name').value.trim().slice(0,24)}
+$('tab-add').onclick=()=>{
+  const n=tabName();if(!n){setStatus('Type a name for the new tab first 🌸');return}
+  const l=newLedger('l'+Date.now().toString(36),n);
+  store.ledgers.push(l);store.active=l.id;state=l;$('tab-name').value='';
+  syncInputs();persist();render();setStatus('Tab added ♡');
+};
+$('tab-rename').onclick=()=>{
+  const n=tabName();if(!n){setStatus('Type the new name first 🌸');return}
+  state.name=n;$('tab-name').value='';persist();render();setStatus('Renamed ♡');
+};
+$('tab-del').onclick=()=>{
+  const btn=$('tab-del');
+  if(store.ledgers.length<2){setStatus('You need at least one tab 🌸');return}
+  if(btn.dataset.armed!=='1'){
+    btn.dataset.armed='1';btn.textContent='Really delete “'+state.name+'”?';
+    clearTimeout(delTimer);delTimer=setTimeout(()=>{btn.dataset.armed='';btn.textContent='🗑 Delete'},4000);
+    return;
+  }
+  clearTimeout(delTimer);btn.dataset.armed='';btn.textContent='🗑 Delete';
+  const i=store.ledgers.indexOf(state);store.ledgers.splice(i,1);
+  state=store.ledgers[Math.max(0,i-1)];store.active=state.id;
+  syncInputs();persist();render();setStatus('Tab deleted');
+};
+
+/* ---------- events ---------- */
+$('f-date').value=new Date().toISOString().slice(0,10);
+$('f-acc').onchange=renderForm;
+$('add').onclick=()=>{
+  const date=$('f-date').value;if(!date){setStatus('Pick a date first 🌸');return}
+  const n=id=>parseFloat($(id).value)||0;
+  const multi=state.accounts.length>1;
+  const acc=$('f-acc').value||state.accounts[0].id;
+  const to=multi?$('f-to').value:'';
+  const mv=multi?n('f-mv'):0;
+  if(mv&&!to){setStatus('Choose which account to move it to first 🌸');return}
+  const t={id:Date.now()+Math.random().toString(36).slice(2,6),date,acc,income:n('f-in'),output:Math.abs(n('f-out')),to:to,moved:to?mv:0,note:$('f-note').value.trim()};
+  if(!t.income&&!t.output&&!t.moved){setStatus('Fill in at least one amount 🌸');return}
+  state.tx.push(t);['f-in','f-out','f-mv','f-note'].forEach(i=>$(i).value='');
+  persist();render();setStatus('Added ♡');
+};
+$('acc-add').onclick=()=>{
+  const n=$('acc-new').value.trim().slice(0,24);
+  if(!n){setStatus('Type a name for the new account first 🌸');return}
+  state.accounts.push({id:'a'+Date.now().toString(36),name:n,start:0});
+  $('acc-new').value='';renderAccRows();persist();render();setStatus('Account added ♡');
+};
+
+loadLocal();syncInputs();render();connectDb();
+</script>
+<script data-goatcounter="https://123sammetje.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
